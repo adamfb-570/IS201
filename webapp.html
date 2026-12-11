@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Four — A Word Guessing Game</title>
+  <style>
+    :root { color-scheme: light; --ink:#20251f; --muted:#73796f; --line:#d9ddd5; --paper:#f6f5f0; --green:#638b62; --gold:#c59a45; --gray:#858b83; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif; display:flex; justify-content:center; }
+    main { width:min(100%,520px); padding:24px 24px 32px; display:flex; flex-direction:column; align-items:center; }
+    header { width:100%; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:0 0 16px; }
+    .brand { font-size:1.65rem; font-weight:850; letter-spacing:.2em; }
+    .tag { color:var(--muted); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; }
+    h1 { margin:24px 0 5px; font-size:1.35rem; letter-spacing:-.03em; }
+    .subtitle { margin:0 0 20px; color:var(--muted); font-size:.92rem; text-align:center; }
+    #board { display:grid; gap:7px; margin:0 auto 18px; }
+    .row { display:grid; grid-template-columns:repeat(4, min(16vw, 54px)); gap:7px; }
+    .tile { width:min(12vw,54px); height:min(12vw,54px); max-width:54px; max-height:54px; border:2px solid var(--line); display:grid; place-items:center; font-size:1.45rem; font-weight:750; text-transform:uppercase; border-radius:9px; transition:transform .18s,background .18s; }
+    .tile.filled { border-color:#aeb5aa; animation:pop .1s ease-out; }
+    .tile.green,.key.green { background:var(--green); border-color:var(--green); color:white }
+    .tile.yellow,.key.yellow { background:var(--gold); border-color:var(--gold); color:white }
+    .tile.gray,.key.gray { background:var(--gray); border-color:var(--gray); color:white }
+    @keyframes pop { from { transform:scale(.88) } to { transform:scale(1) } }
+    #message { min-height:24px; margin:0 0 12px; font-size:.9rem; font-weight:650; text-align:center; }
+    #keyboard { width:100%; display:grid; gap:7px; }
+    .keyrow { display:flex; justify-content:center; gap:5px; }
+    button.key { height:48px; min-width:30px; padding:0 7px; border:0; border-radius:7px; background:#e3e5de; color:var(--ink); font:700 .92rem inherit; font-size:.88rem; cursor:pointer; flex:1; max-width:43px; touch-action:manipulation; }
+    button.key.wide { max-width:74px; font-size:.72rem; }
+    button.key:active { transform:translateY(1px); }
+    button:focus-visible { outline:3px solid #283d28; outline-offset:2px }
+    .help { margin:16px 0 0; color:var(--muted); font-size:.76rem; text-align:center; line-height:1.5; }
+    @media(max-width:380px) { main { padding:18px 12px } .row { gap:5px } #board { gap:5px } .tile { border-radius:7px } button.key { min-width:25px; padding:0 3px } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div class="brand">FOUR</div><div class="tag">A word game</div></header>
+    <h1>Guess the four-letter word</h1>
+    <p class="subtitle">You have six tries. Each color is a clue.</p>
+    <section id="board" aria-label="Guess board" aria-live="polite"></section>
+    <p id="message" role="status" aria-live="polite">Type a word to begin.</p>
+    <section id="keyboard" aria-label="On-screen keyboard"></section>
+    <p class="help">Green means right letter, right place. Gold means right letter, different place.</p>
+    <a href="scratch.html">Back to the book page</a>
+  </main>
+  <script>
+    (() => {
+      const words = ['able','acid','aged','also','area','army','away','baby','back','ball','band','bank','base','bath','bear','beat','been','beer','bell','belt','best','bill','bird','blow','blue','boat','body','bold','bond','bone','book','boom','born','boss','both','bulk','burn','busy','call','calm','came','camp','card','care','case','cash','cast','cell','chat','chef','chip','city','club','coat','code','cold','come','cook','cool','cope','copy','core','cost','crew','crop','dark','data','date','dawn','days','dead','deal','dear','debt','deep','deer','desk','dial','diet','dirt','dish','disk','does','done','door','dose','down','draw','drew','drop','drug','drum','dual','duke','dust','duty','each','earn','ease','east','easy','edge','else','even','ever','evil','exam','exit','face','fact','fail','fair','fall','fame','farm','fast','fear','feed','feel','feet','fell','felt','file','fill','film','find','fine','fire','firm','fish','five','flat','flow','food','foot','form','fort','four','free','from','fuel','full','fund','gain','game','gate','gave','gear','gene','gift','girl','give','glad','goal','goes','gold','gone','good','gray','grew','grow','gulf','hair','half','hall','hand','hang','hard','harm','hate','have','head','hear','heat','held','help','here','hero','high','hill','hire','hold','hole','holy','home','hope','host','hour','huge','hung','hunt','hurt','idea','inch','into','iron','item','jack','jane','jean','jobs','john','join','jump','jury','just','keen','keep','kent','kept','kick','kind','king','knew','know','lack','lady','laid','lake','land','lane','last','late','lead','left','less','life','lift','like','line','link','list','live','load','loan','lock','logo','long','look','lord','lose','loss','lost','love','luck','made','mail','main','make','male','many','mark','mass','matt','meal','mean','meat','meet','menu','mere','mile','milk','mill','mind','mine','miss','mode','mood','moon','more','most','move','much','must','name','navy','near','neck','need','news','next','nice','nine','none','nose','note','okay','once','only','onto','open','oral','over','pace','pack','page','paid','pain','pair','pale','palm','park','part','past','path','peak','pick','pink','pipe','plan','play','plot','plug','plus','poll','pool','poor','port','post','pull','pure','push','race','rail','rain','rare','rate','read','real','rely','rent','rest','rice','rich','ride','ring','rise','risk','road','rock','role','roll','roof','room','root','rose','rule','rush','safe','said','sake','sale','salt','same','sand','save','seat','seed','seek','seem','seen','self','sell','send','sent','ship','shop','shot','show','shut','sick','side','sign','sing','site','size','skin','slot','slow','snow','soft','soil','sold','sole','some','song','soon','sort','star','stay','step','stop','such','suit','sure','take','tale','talk','tall','tank','tape','task','team','tech','tell','tend','term','test','text','than','that','them','then','they','thin','this','thus','till','time','tiny','told','toll','tone','tool','tour','town','tree','trip','true','tune','turn','twin','type','unit','upon','used','user','vary','vast','very','vice','view','vote','wage','wait','wake','walk','wall','want','warm','wash','wave','ways','weak','wear','week','well','went','were','west','what','when','whom','wide','wife','wild','will','wind','wine','wing','wire','wise','wish','with','wood','word','wore','work','yard','yeah','year','your','zero','zone'];
+      const answer = words[Math.floor(Math.random() * words.length)].toUpperCase();
+      const rows = 6, cols = 4;
+      let guesses = [], current = '', done = false;
+      const board = document.querySelector('#board');
+      const message = document.querySelector('#message');
+      const keyboard = document.querySelector('#keyboard');
+      const keyStates = {};
+      for (let r=0;r<rows;r++) {
+        const row=document.createElement('div'); row.className='row';
+        for(let c=0;c<cols;c++){const tile=document.createElement('div');tile.className='tile';tile.id=`tile-${r}-${c}`;tile.setAttribute('aria-hidden','true');row.append(tile)}
+        board.append(row);
+      }
+      const layouts=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+      layouts.forEach((letters,i)=>{
+        const row=document.createElement('div');row.className='keyrow';
+        if(i===2) row.append(makeKey('ENTER','Enter',true));
+        for(const ch of letters) row.append(makeKey(ch,ch));
+        if(i===2) row.append(makeKey('⌫','Backspace',true));
+        keyboard.append(row);
+      });
+      function makeKey(label,value,wide=false){const b=document.createElement('button');b.type='button';b.className='key'+(wide?' wide':'');b.textContent=label;b.setAttribute('aria-label',value==='Backspace'?'Delete':value);b.addEventListener('click',()=>input(value));return b}
+      function paint(){for(let c=0;c<cols;c++){const tile=document.querySelector(`#tile-${guesses.length}-${c}`);if(tile)tile.textContent=current[c]||'';if(tile)tile.classList.toggle('filled',!!current[c])}}
+      function input(k){if(done)return;if(k==='Enter'){submit();return}if(k==='Backspace'){current=current.slice(0,-1);paint();return}if(/^[a-z]$/i.test(k)&&current.length<cols){current+=k.toUpperCase();paint()}}
+      function submit(){
+        if(current.length!==cols){message.textContent='Your guess needs four letters.';return}
+        if(!words.includes(current.toLowerCase())){message.textContent='That word isn’t in the word list. Try another.';return}
+        const row=guesses.length, remaining=answer.split('');
+        const marks=Array(cols).fill('gray');
+        for(let i=0;i<cols;i++)if(current[i]===answer[i]){marks[i]='green';remaining[i]=null}
+        for(let i=0;i<cols;i++)if(marks[i]!=='green'){const at=remaining.indexOf(current[i]);if(at!==-1){marks[i]='yellow';remaining[at]=null}}
+        for(let i=0;i<cols;i++){const tile=document.querySelector(`#tile-${row}-${i}`);tile.classList.add(marks[i]);tile.setAttribute('aria-label',`${current[i]} ${marks[i]}`);updateKey(current[i],marks[i])}
+        guesses.push(current);const won=current===answer;current='';
+        if(won){done=true;message.textContent=`You got it in ${guesses.length} ${guesses.length===1?'try':'tries'}!`;}
+        else if(guesses.length===rows){done=true;message.textContent=`The word was ${answer}.`;}
+        else message.textContent=`${rows-guesses.length} ${rows-guesses.length===1?'guess':'guesses'} left. Keep going!`;
+      }
+      function updateKey(ch,state){const rank={gray:1,yellow:2,green:3};if((rank[state]||0)<(rank[keyStates[ch]]||0))return;keyStates[ch]=state;[...keyboard.querySelectorAll('.key')].filter(k=>k.textContent===ch).forEach(k=>{k.classList.remove('gray','yellow','green');k.classList.add(state)})}
+      document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'||e.key==='Backspace'||/^[a-z]$/i.test(e.key)){e.preventDefault();input(e.key)}});
+    })();
+  </script>
+</body>
+</html>
